@@ -1,0 +1,19 @@
+[package]
+name = "atelier-brisage"
+version = "2.2.2"
+edition = "2021"
+
+[[bin]]
+name = "vibetelier"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows-core = "0.61"
+tao = "0.34"
+wry = { version = "0.53", default-features = false, features = ["os-webview", "protocol"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_Controls_Dialogs", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_System_Threading", "Win32_Security","Win32_Graphics_Gdi"] }
+windows = { version = "0.61", features = ["Media_Ocr","Graphics_Imaging","Globalization","Storage_Streams","Foundation_Collections"] }
+
+

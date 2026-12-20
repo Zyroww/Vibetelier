@@ -1,0 +1,18 @@
+# Compilation Rust
+/target/
+
+# Fichiers générés
+*.exe
+*.zip
+
+# Fichiers temporaires
+*.tmp
+*.log
+
+# Éditeurs
+.vscode/
+.idea/
+
+# Fichiers système
+.DS_Store
+Thumbs.db

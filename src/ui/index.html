@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Le Vibetelier</title>
+  <link rel="icon" href="concasseur.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="craft-view.css">
+  <link rel="stylesheet" href="history.css">
+  <link rel="stylesheet" href="result-effects.css">
+  <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="atelier.css">
+  <link rel="stylesheet" href="polish.css">
+  <link rel="stylesheet" href="recipe-polish.css">
+</head>
+<body>
+  <header id="bar">
+    <div id="handle" title="Déplacer la fenêtre">
+      <span class="mark" id="mark" aria-hidden="true"><img class="mark-logo" src="concasseur.png" alt=""></span>
+      <span id="brand" title="Le Vibetelier 2.2.2">Le Vibetelier</span>
+      <span id="mini" hidden><span id="mini-item">Le Vibetelier</span><strong id="mini-value"></strong></span>
+    </div>
+    <button type="button" class="window-button" id="mini-add" title="Nouveau brisage" aria-label="Nouveau brisage" hidden>+</button>
+    <button type="button" class="window-button" id="settings-btn" title="Réglages" aria-label="Réglages" aria-expanded="false">⚙</button>
+    <button type="button" class="window-button" id="fold" aria-expanded="true" title="Replier" aria-label="Replier la fenêtre"><span class="chevron"></span></button>
+    <button type="button" class="window-button" id="hide" title="Masquer" aria-label="Masquer la fenêtre">−</button>
+    <button type="button" class="window-button" id="quit" title="Quitter Le Vibetelier" aria-label="Quitter Le Vibetelier">×</button>
+  </header>
+  <div id="content">
+    <section id="settings" hidden aria-label="Réglages">
+      <label for="opacity">Opacité du fond <output id="opacity-value" for="opacity">100 %</output></label>
+      <input id="opacity" type="range" min="50" max="100" step="5" value="100">
+      <button type="button" id="theme-open" class="craft-link" aria-haspopup="dialog">Thèmes</button>
+      <button type="button" id="scan-open" class="craft-link">Smart Scan</button>
+      <button type="button" id="history-settings" class="craft-link" aria-haspopup="dialog">Données</button>
+      <label class="hotkey-setting">Masquer <select id="hotkey-choice" aria-label="Raccourci pour masquer ou afficher"><option value="B">Ctrl + Alt + B</option><option value="J">Ctrl + Alt + J</option><option value="K">Ctrl + Alt + K</option><option value="U">Ctrl + Alt + U</option></select></label>
+      <small id="hotkey-notice" role="status" hidden></small>
+      <label class="hotkey-setting"><input type="checkbox" id="result-effects-enabled" checked> Effets de brisage</label>
+    </section>
+    <nav aria-label="Vues de l’atelier">
+      <button type="button" id="tab-entry" aria-current="page" title="Brisage · Ctrl+1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17l-2-6 7-7 8 3 2 6-5 4zm-2-6 9 2 6-6m-6 6 3 4M11 4l2 9"/></svg>Brisage</button>
+      <button type="button" id="tab-history" title="Historique · Ctrl+2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M3 5v6h6m3-4v5l4 2"/></svg>Historique</button>
+    </nav>
+    <main>
+      <section id="entry">
+        <div class="section-title"><h1 id="form-title">Nouveau brisage</h1><button type="button" class="text-btn" id="cancel" hidden>Annuler</button></div>
+        <form id="form" autocomplete="off">
+          <div class="search-wrap">
+            <label class="field search-field" for="item">
+              <span id="selected-icon" class="search-symbol" aria-hidden="true"></span>
+              <span class="item-copy">
+                <span>Équipement ou lot</span>
+                <span class="item-editor">
+                  <input id="item" type="text" maxlength="120" required role="combobox" aria-label="Item ou lot" aria-autocomplete="list" aria-expanded="false" aria-controls="matches" aria-keyshortcuts="Control+k" placeholder="Rechercher ou saisir un item" spellcheck="false">
+                  <span id="item-preview" aria-hidden="true"></span>
+                </span>
+              </span>
+              <kbd aria-hidden="true">Ctrl K</kbd>
+            </label>
+            <div id="suggest" hidden><ul id="matches" role="listbox" aria-label="Items proposés"></ul><div id="search-msg" role="status" hidden></div></div>
+          </div>
+          <output id="scan-mean" hidden></output>
+          <div class="amounts entry-craft">
+            <div><label for="cost">Coût du craft</label><div class="field amount"><input id="cost" required inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
+            <div><label for="entry-count">Nombre d’items</label><div class="field amount"><input id="entry-count" inputmode="numeric" value="1" maxlength="5" required></div></div>
+          </div>
+          <div class="craft-actions"><button type="button" class="craft-link" id="open-craft" aria-haspopup="dialog">Calculer avec les ingrédients</button><button type="button" class="text-btn" id="manual-cost" hidden>Saisir un total</button></div>
+          <div class="amounts entry-result-inputs">
+            <div><label for="gain" id="gain-label">Valeur nette des runes</label><div class="field amount"><input id="gain" required inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
+            <div><label for="coefficient">Coef. observé</label><div class="field amount"><input id="coefficient" inputmode="decimal" placeholder="74,97" maxlength="8" aria-describedby="coef-help"><span>%</span></div><span id="coef-help" hidden>Facultatif, de 1 à 4 000 %.</span></div>
+          </div>
+          <details class="entry-details" id="forecast-details"><summary>Prévision avant brisage <output id="forecast-summary" hidden></output></summary>
+            <label for="forecast">Valeur nette prévue <span class="optional">(facultatif)</span></label><div class="field amount"><input id="forecast" inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div>
+          </details>
+          <details class="entry-details" id="sale-details" hidden><summary>Ventes de ce brisage</summary>
+            <fieldset id="sale-state"><legend>Valeur des runes</legend>
+              <label><input type="radio" name="sale" value="paid"><span>Encaissée</span></label>
+              <label><input type="radio" name="sale" value="estimate" checked><span>Estimée</span></label>
+            </fieldset>
+            <div id="partial-sale" hidden><label for="received">Déjà encaissé</label><div class="field amount"><input id="received" inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
+          </details>
+          <div id="entry-guide" hidden></div>
+          <div class="entry-submit">
+            <div class="ledger" id="entry-ledger"><div><span id="profit-label">Résultat estimé</span><output id="profit" for="cost gain">— K</output></div><div class="ledger-roi"><span>ROI</span><output id="entry-roi" for="cost gain">—</output></div></div>
+            <button type="submit" class="primary" id="save">Noter le brisage</button>
+          </div>
+        </form>
+      </section>
+      <section id="history" hidden>
+        <div class="section-title"><h1>Historique</h1><select id="period" aria-label="Période du bilan"><option value="0">Tout l’historique</option><option value="1">Aujourd’hui</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select></div>
+        <div class="ledger history-overview">
+          <div><span id="period-title">Bénéfice estimé cumulé</span><output id="history-profit">0 K</output></div>
+        </div>
+        <div class="period-info"><span id="count"></span><span id="period-items"></span></div>
+        <dl class="balance-lines history-metrics"><div><dt>Dépenses</dt><dd id="total-cost"></dd></div><div><dt>Valeur estimée des runes</dt><dd id="total-stock"></dd></div></dl>
+        <div id="filter-wrap" hidden>
+          <label for="filter">Filtrer par item</label>
+          <div class="field"><input id="filter" type="search" placeholder="Nom de l’item" autocomplete="off"></div>
+        </div>
+        <div id="chart-wrap" hidden>
+          <div class="chart-heading"><span id="chart-label">Bénéfice estimé par lot</span><strong id="total"></strong></div>
+          <canvas id="chart" role="img"></canvas>
+          <div id="chart-axis"></div>
+          <div id="chart-inspector" hidden>
+            <div class="chart-inspector-controls"><button type="button" id="chart-prev" class="window-button" aria-label="Brisage précédent">‹</button><p aria-live="polite" id="chart-point"></p><button type="button" id="chart-next" class="window-button" aria-label="Brisage suivant">›</button></div>
+            <button type="button" class="text-btn" id="chart-open">Voir le bilan</button>
+          </div>
+          <p class="field-help" id="chart-note" hidden>Les anciens encaissements sans date sont rattachés au jour du brisage.</p>
+        </div>
+        <div class="list-tools" id="history-tools" hidden>
+          <label>Tri <select id="history-sort"><option value="recent">Plus récents</option><option value="profit">Meilleur bénéfice estimé</option><option value="roi">Meilleur ROI estimé</option></select></label>
+          <details id="history-legacy" hidden><summary>Ventes suivies</summary>
+            <div class="list-tools chart-controls"><label>Graphique <select id="chart-mode"><option value="session">Par brisage</option><option value="cash">Encaissements datés</option></select></label><label id="chart-period-wrap" hidden>Période <select id="chart-period"><option value="0">Tout</option><option value="7">7 jours</option><option value="30">30 jours</option></select></label></div>
+            <label>État <select id="history-status"><option value="">Tous</option><option value="paid">Encaissés</option><option value="estimate">Non soldés</option></select></label>
+            <p id="total-received" hidden></p>
+          </details>
+          <button type="button" class="craft-link" id="history-select" aria-pressed="false" hidden>Sélectionner</button>
+        </div>
+        <p id="empty">Tes brisages apparaîtront ici après le premier enregistrement.</p>
+        <ul id="sessions" aria-label="Sessions de brisage"></ul>
+        <div id="history-selection" hidden>
+          <span id="history-selection-count" role="status"></span>
+          <div class="history-selection-actions">
+            <button type="button" class="text-btn" id="history-selection-end">Terminer</button>
+            <button type="button" class="text-btn danger" id="history-delete-selected" aria-haspopup="dialog" disabled>Supprimer</button>
+          </div>
+        </div>
+      </section>
+      <div id="notice" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <dialog id="history-data" class="action-dialog" aria-labelledby="history-data-title">
+    <header class="craft-header"><h2 id="history-data-title">Données de l’atelier</h2><button class="window-button" id="history-data-close" aria-label="Fermer">×</button></header>
+    <div class="detail-body">
+      <div class="data-actions"><button type="button" class="craft-link" id="export-history">Exporter une sauvegarde</button><button type="button" class="craft-link" id="restore-history">Ajouter depuis une sauvegarde</button></div>
+      <p class="field-help">La restauration ajoute les brisages manquants et conserve les entrées présentes.</p>
+      <button type="button" class="text-btn danger" id="clear-history" aria-haspopup="dialog" hidden>Effacer l’historique</button>
+    </div>
+  </dialog>
+  <dialog id="clear-history-dialog" aria-labelledby="clear-history-title" aria-describedby="clear-history-description">
+    <header class="craft-header"><h2 id="clear-history-title">Effacer l’historique ?</h2></header>
+    <div class="detail-body">
+      <p id="clear-history-description"></p>
+      <p id="clear-history-error" role="alert" hidden></p>
+      <div class="detail-actions"><button type="button" class="text-btn" id="clear-history-cancel" autofocus>Annuler</button><button type="button" class="primary danger-fill" id="clear-history-confirm">Tout effacer</button></div>
+    </div>
+  </dialog>
+  <dialog id="session-details" aria-labelledby="detail-title">
+    <header class="craft-header">
+      <div class="detail-heading"><span class="thumbnail" id="detail-icon" aria-hidden="true"></span><div><h2 id="detail-title"></h2><p id="detail-meta"></p></div></div>
+      <button type="button" class="window-button" id="detail-close" aria-label="Fermer le bilan">×</button>
+    </header>
+    <div class="detail-body">
+      <dl class="balance-lines"><div><dt>Dépenses</dt><dd id="detail-cost"></dd></div><div><dt>Valeur nette des runes</dt><dd id="detail-stock"></dd></div></dl>
+      <dl id="detail-forecast-row" class="balance-lines" hidden><div><dt>Prévision avant brisage</dt><dd id="detail-forecast"></dd></div><div><dt>Écart avec la prévision</dt><dd id="detail-variance"></dd></div></dl>
+      <div class="ledger"><div><span>Bénéfice estimé</span><output id="detail-balance"></output></div><div class="ledger-roi"><span>ROI estimé</span><output id="detail-roi"></output></div></div>
+      <details id="detail-legacy" class="entry-details"><summary>Ventes suivies</summary><p>Encaissé <strong id="detail-received"></strong></p><ul id="detail-sales" aria-label="Ventes enregistrées"></ul><button type="button" class="craft-link" id="detail-add-sale">Ajouter une vente</button></details>
+      <div class="detail-actions"><button type="button" id="detail-repeat" class="craft-link">Refaire le craft</button><button type="button" class="primary" id="detail-edit">Modifier</button></div>
+      <button type="button" class="text-btn danger" id="detail-delete">Supprimer ce brisage</button>
+    </div>
+  </dialog>
+  <dialog id="history-action" class="action-dialog" aria-labelledby="history-action-title">
+    <form id="history-action-form">
+      <header class="craft-header"><h2 id="history-action-title"></h2></header>
+      <div class="detail-body">
+        <p id="history-action-description"></p>
+        <div id="sale-fields">
+          <label for="sale-date">Date de vente</label><div class="field"><input id="sale-date" type="date"></div>
+          <div class="amounts"><div><label for="sale-amount">Vente nette</label><div class="field amount"><input id="sale-amount" inputmode="numeric" maxlength="22"><span>K</span></div></div>
+          <div><label for="sale-remaining">Revente restante estimée</label><div class="field amount"><input id="sale-remaining" inputmode="numeric" maxlength="22"><span>K</span></div></div></div>
+          <p class="field-help">Indique 0 K s’il ne reste plus de runes à vendre.</p>
+        </div>
+        <p id="history-action-error" role="alert" hidden></p>
+        <div class="detail-actions"><button type="button" class="text-btn" id="history-action-cancel">Annuler</button><button type="submit" class="primary" id="history-action-confirm"></button></div>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="appearance" aria-labelledby="appearance-title">
+    <header>
+      <h2 id="appearance-title">Thèmes</h2>
+      <button type="button" class="window-button" id="theme-close" aria-label="Fermer les thèmes">×</button>
+    </header>
+    <div id="theme-options"></div>
+  </dialog>
+  <button type="button" id="resize-grip" title="Redimensionner la fenêtre" aria-label="Redimensionner la fenêtre avec les flèches du clavier"></button>
+  <dialog id="craft" aria-labelledby="craft-title">
+    <form id="craft-form" autocomplete="off">
+      <header class="craft-header">
+        <div class="detail-heading"><span class="thumbnail" id="craft-item-icon" aria-hidden="true"></span><div><h2 id="craft-title">Préparer le craft</h2><p id="craft-item"></p></div></div>
+        <button type="button" class="window-button" id="cancel-craft" aria-label="Fermer la calculatrice">×</button>
+      </header>
+      <div class="craft-body">
+        <div class="craft-config">
+          <div class="craft-quantity"><label for="craft-count">Items</label><div class="field"><input id="craft-count" inputmode="numeric" maxlength="5" value="1"></div></div>
+          <div class="craft-quantity"><label for="craft-server">Serveur</label><div class="field server-field"><input id="craft-server" maxlength="40" placeholder="Facultatif"></div></div>
+        </div>
+        <p id="recipe-status" role="status" hidden></p>
+        <p id="price-status" class="field-help" hidden>Prix repris de ton historique. Vérifie-les avant d’appliquer.</p>
+        <div class="ingredient-grid"><div class="ingredient-columns" aria-hidden="true"><span>Ingrédient</span><span>Qté</span><span>Prix HDV</span><span>Lot</span><span>Total</span></div>
+        <div id="ingredients"></div></div>
+        <button type="button" class="craft-link" id="add-ingredient">+ Ajouter un ingrédient</button>
+        <p id="craft-error" role="status" hidden></p>
+        <details id="craft-profit-panel">
+          <summary>Référence de rentabilité</summary>
+          <div class="craft-quote"><div><label for="craft-target">Coef. à tester</label><div class="field amount"><input id="craft-target" inputmode="decimal" maxlength="8" placeholder="74,97"><span>%</span></div></div></div>
+          <div class="field" id="craft-reference-wrap" hidden><label for="craft-reference-session">Référence</label><select id="craft-reference-session"><option value="">Saisie manuelle</option></select></div>
+          <div class="amounts">
+            <div><label for="craft-reference-coef">Coef. de référence</label><div class="field amount"><input id="craft-reference-coef" inputmode="decimal" maxlength="8" placeholder="Ex. 74,97"><span>%</span></div></div>
+            <div><label for="craft-reference-value">Revente nette de référence</label><div class="field amount"><input id="craft-reference-value" inputmode="numeric" maxlength="22"><span>K</span></div></div>
+            <div><label for="craft-reference-count">Items de référence</label><div class="field"><input id="craft-reference-count" inputmode="numeric" maxlength="5" value="1"></div></div>
+          </div>
+          <p id="craft-reference-note" class="field-help" hidden></p>
+          <p class="field-help">Utilise tes prix nets et une référence avec les mêmes jets et le même focus.</p>
+          <p id="craft-profit-status" class="field-help"></p>
+        </details>
+      </div>
+      <footer class="craft-footer">
+        <div class="craft-metrics" id="craft-profit-results">
+          <div><span>Coût du craft</span><output id="craft-total">— K</output></div>
+          <div class="craft-metric-gain"><span>Bénéfice estimé</span><output id="craft-estimated-profit">—</output></div>
+          <div><span>Équilibre dès</span><output id="craft-break-even">—</output></div>
+        </div>
+        <button class="primary" type="submit">Appliquer au brisage</button>
+      </footer>
+    </form>
+  </dialog>
+  <template id="ingredient-template">
+    <div class="ingredient-row ingredient-columns">
+      <div class="ingredient-name"><span class="ingredient-icon" aria-hidden="true" hidden></span><span class="ingredient-caption" hidden></span><input data-field="name" maxlength="80" placeholder="Nom" aria-label="Ingrédient"></div>
+      <div class="ingredient-value">
+        <span aria-hidden="true">Qté</span>
+        <input data-field="quantity" inputmode="numeric" maxlength="16" placeholder="1" aria-label="Quantité">
+      </div>
+      <div class="ingredient-value">
+        <span aria-hidden="true">Prix HDV</span>
+        <input data-field="unitPrice" inputmode="numeric" maxlength="22" placeholder="Kamas" aria-label="Prix du lot en kamas">
+      </div>
+      <div class="ingredient-value">
+        <span aria-hidden="true">Lot</span>
+        <div class="pack-picker">
+          <select data-field="packPreset" aria-label="Taille du lot HDV"><option value="1">×1</option><option value="10">×10</option><option value="100">×100</option><option value="1000">×1000</option><option value="custom">Autre</option></select>
+          <input data-field="packSize" inputmode="numeric" maxlength="5" value="1" aria-label="Taille personnalisée du lot" hidden>
+        </div>
+      </div>
+      <div class="ingredient-value ingredient-total">
+        <span aria-hidden="true">Total</span>
+        <output class="ingredient-subtotal" aria-live="off">—</output>
+      </div>
+      <button type="button" class="window-button ingredient-remove" aria-label="Retirer l’ingrédient">×</button>
+    </div>
+  </template>
+  <script src="appearance.js"></script>
+  <script src="result-effects.js"></script>
+  <script src="app.js"></script>
+<dialog id="scan-panel" class="action-dialog" aria-labelledby="scan-title">
+ <header class="scan-line"><strong id="scan-title">Smart Scan</strong><button id="scan-close" aria-label="Fermer">×</button></header>
+ <label>Actif dans Dofus<input id="scan-enabled" type="checkbox"></label>
+ <label>Raccourci<select id="scan-key"></select></label>
+ <small id="scan-conflict"></small>
+ <label>Serveur<input id="scan-server" maxlength="40" placeholder="Sans serveur"></label>
+ <label>Notifications<input id="scan-visual" type="checkbox"></label>
+ <label>Sons du scan<input id="scan-sound" type="checkbox"></label>
+ <details><summary>Historique des prix</summary><div id="scan-log"></div></details>
+ <div class="scan-line"><button id="scan-test">Tester dans 3 s</button><button id="scan-reset">Réinitialiser</button></div>
+</dialog>
+<div id="scan-toast" hidden role="status"></div>
+<script src="scan.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,47 @@
+.craft-config { display: grid; grid-template-columns: minmax(90px, .7fr) minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-2); }
+.craft-config .craft-quantity { margin: 0; gap: var(--space-1); display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.craft-config .field { width: auto; min-width: 0; }
+.craft-quote { display: flex; align-items: end; gap: var(--space-2); justify-content: space-between; margin-bottom: var(--space-3); }
+.craft-quote > div { width: min(52%, 180px); }
+.craft-quote .field { height: 30px; }
+.craft-quote .text-btn { margin-bottom: 2px; }
+.craft-metrics { display: grid; grid-template-columns: .92fr 1.18fr .9fr; gap: 7px; padding: 9px 0 11px; }
+.craft-metrics > div { min-width: 0; padding: 5px 6px; border-top: 1px solid var(--divider); }
+.craft-metrics span { display: block; font-size: 11px; line-height: 1.2; color: var(--muted); margin-bottom: 3px; }
+.craft-metrics output { display: block; font-weight: 680; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.craft-metrics .craft-metric-gain { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--recess)); }
+.craft-metrics .craft-metric-gain output { font-size: 17px; }
+.craft-metrics .craft-metric-gain.positive { border-color: var(--mint); background: color-mix(in srgb, var(--mint) 9%, var(--recess)); }
+.craft-metrics .craft-metric-gain.negative { border-color: var(--rose); background: color-mix(in srgb, var(--rose) 9%, var(--recess)); }
+#craft .ingredient-columns { grid-template-columns: minmax(0, 1fr) 40px minmax(51px, .64fr) 50px minmax(46px, .49fr) 22px; }
+.ingredient-value { min-width: 0; }
+.ingredient-value > span { display: none; }
+.pack-picker { min-width: 0; display: grid; gap: 3px; }
+.pack-picker select, .pack-picker input { width: 100%; padding-inline: 3px; min-height: 29px; }
+.pack-picker input { height: 29px; }
+#craft-reference-wrap { margin-top: 7px; }
+#craft-reference-wrap select { min-width: 0; }
+#craft-profit-panel { scroll-margin-block: 8px; }
+#craft-profit-panel .amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 390px) {
+  #craft .craft-body > .ingredient-columns { display: none; }
+  #craft .ingredient-row { grid-template-columns: minmax(34px, .65fr) minmax(65px, 1.15fr) minmax(46px, .8fr) minmax(45px, 1fr); align-items: start; gap: 6px; padding: 6px 8px 8px; border: 1px solid var(--divider); border-radius: var(--radius-panel); }
+  .ingredient-name { grid-row: 1; grid-column: 1 / -1; min-height: 27px; padding-right: 28px; }
+  .ingredient-caption { font-size: 13px; }
+  .ingredient-value { grid-row: 2; }
+  .ingredient-value > span { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; }
+  .ingredient-subtotal { display: block; padding-block: 7px; text-align: left; }
+  .ingredient-remove { grid-area: 1 / 4; justify-self: end; height: 26px; }
+  .craft-metrics { gap: 4px; }
+  .craft-metrics > div { padding-inline: 4px; }
+  .craft-metrics output { font-size: 13px; }
+  .craft-metrics .craft-metric-gain output { font-size: 15px; }
+}
+@media (max-height: 420px) {
+  #craft .craft-header, #craft .craft-footer { padding-block: 7px; }
+  #craft .craft-header h2 { font-size: 18px; }
+  #craft .craft-body { padding-block: 8px; }
+  #craft-profit-results { padding-bottom: 0; margin-bottom: 4px; }
+  #craft .craft-metrics > div { padding-block: 3px; }
+  #craft .craft-footer .primary { height: 33px; }
+}

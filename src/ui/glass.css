@@ -1,0 +1,26 @@
+:root {
+  --surface-opacity: 100%;
+}
+
+/* Keep the tint on a layer clipped by the frame, rather than the canvas. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: color-mix(in srgb, var(--surface) var(--surface-opacity), transparent);
+}
+
+/* Preserve the contrast of navigation and controls as the canvas fades. */
+nav {
+  background-color: color-mix(in srgb, var(--surface) max(88%, var(--surface-opacity)), transparent);
+}
+
+main {
+  text-shadow: 0 1px 2px var(--recess), 0 0 2px var(--recess);
+}
+
+#chart-wrap, .ledger, .field, button.primary, .list-tools select {
+  text-shadow: none;
+}

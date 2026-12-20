@@ -1,0 +1,148 @@
+/* Recipe / craft calculator polish. Loaded after the base theme styles. */
+#craft {
+  width: min(460px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#craft-form { max-height: calc(100dvh - 16px); }
+#craft .craft-header { padding: 10px 12px; align-items: center; }
+#craft .craft-header h2 { font-size: clamp(17px, 4vw, 21px); }
+#craft .craft-header p { max-width: 30ch; }
+#craft .craft-body { padding: 9px 12px 11px; scrollbar-gutter: stable; }
+#craft .craft-config { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); gap: 7px; margin-bottom: 8px; }
+#craft .craft-config .craft-quantity { display: flex; flex-direction: column; align-items: stretch; gap: 3px; }
+#craft .craft-config .craft-quantity label,
+#craft .craft-quote label { font-size: 10px; color: var(--muted); letter-spacing: .02em; }
+#craft .craft-config .field { height: 29px; }
+#craft .craft-quote { margin-bottom: 8px; gap: 8px; }
+#craft .craft-quote > div { width: min(55%, 170px); }
+#craft .craft-quote .field { height: 29px; }
+#craft #recipe-status { margin: 0 0 6px; font-size: 11px; }
+#craft #price-status { margin: 0 0 6px; font-size: 11px; }
+#craft .ingredient-grid > .ingredient-columns { margin-bottom: 4px; font-size: 10px; }
+#craft .ingredient-columns { grid-template-columns: minmax(0, 1fr) 36px minmax(52px, .66fr) 46px minmax(46px, .53fr) 22px; gap: 4px; }
+#craft .ingredient-row { margin-bottom: 4px; min-height: 31px; }
+#craft .ingredient-row input { height: 31px; font-size: 12px; padding-inline: 4px; }
+#craft .ingredient-icon, #craft .ingredient-icon img { width: 20px; height: 20px; }
+#craft .ingredient-caption { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#craft .ingredient-subtotal { font-size: 11px; font-variant-numeric: tabular-nums; }
+#craft .ingredient-remove { width: 23px; height: 27px; }
+#craft .ingredient-row[data-price-date]:not([data-price-date=""]) .ingredient-subtotal { color: var(--gold); }
+#craft .ingredient-row[data-price-date]:not([data-price-date=""]) { animation: recipe-price-in .42s var(--motion-ease, ease-out) both; }
+@keyframes recipe-price-in { from { background: color-mix(in srgb, var(--gold) 18%, transparent); } to { background: transparent; } }
+#craft #add-ingredient { margin-top: 2px; font-size: 11px; }
+#craft #craft-error { margin: 5px 0 0; font-size: 11px; }
+#craft-profit-panel { margin-top: 8px; padding-top: 7px; }
+#craft-profit-panel summary { font-size: 12px; }
+#craft-profit-panel .amounts { margin-top: 7px; gap: 6px; }
+#craft-profit-panel label { font-size: 10px; }
+#craft-profit-panel .field-help { font-size: 10px; line-height: 1.3; }
+#craft .craft-footer { padding: 9px 12px 11px; }
+#craft .craft-metrics { gap: 4px; padding: 0 0 7px; margin-bottom: 6px; }
+#craft .craft-metrics > div { padding: 4px 5px; }
+#craft .craft-metrics span { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#craft .craft-metrics output { font-size: 13px; }
+#craft .craft-metrics .craft-metric-gain output { font-size: 15px; }
+#craft .craft-footer .primary { min-height: 34px; }
+
+/* A 300px overlay is a first-class layout, not a squeezed desktop table. */
+@media (max-width: 390px) {
+  #craft { width: calc(100vw - 12px); max-height: calc(100dvh - 12px); }
+  #craft-form { max-height: calc(100dvh - 12px); }
+  #craft .craft-header { padding: 8px 9px; }
+  #craft .craft-body { padding: 7px 8px 9px; }
+  #craft .craft-footer { padding: 8px 8px 9px; }
+  #craft .craft-config { gap: 5px; }
+  #craft .craft-quote { margin-bottom: 6px; }
+  #craft .craft-quote > div { width: 58%; }
+  #craft .ingredient-grid > .ingredient-columns { display: none; }
+  #craft .ingredient-row {
+    grid-template-columns: minmax(36px, .68fr) minmax(52px, 1fr) minmax(44px, .82fr) minmax(43px, .9fr);
+    gap: 4px;
+    align-items: start;
+    padding: 5px 6px 6px;
+    border: 1px solid var(--divider);
+    border-radius: 7px;
+  }
+  #craft .ingredient-name { grid-row: 1; grid-column: 1 / -1; min-height: 24px; padding-right: 24px; }
+  #craft .ingredient-value { grid-row: 2; }
+  #craft .ingredient-value > span { display: block; margin-bottom: 2px; color: var(--muted); font-size: 9px; line-height: 1; }
+  #craft .ingredient-subtotal { display: block; padding-block: 7px 6px; text-align: left; }
+  #craft .ingredient-remove { grid-area: 1 / 4; justify-self: end; height: 24px; }
+  #craft .craft-metrics > div { padding-inline: 3px; }
+  #craft .craft-metrics output { font-size: 12px; }
+  #craft .craft-metrics .craft-metric-gain output { font-size: 14px; }
+}
+
+@media (min-width: 520px) {
+  #craft .craft-body { padding-inline: 16px; }
+  #craft .craft-footer, #craft .craft-header { padding-inline: 16px; }
+  #craft .ingredient-columns { grid-template-columns: minmax(0, 1fr) 44px 76px 52px minmax(58px, .55fr) 24px; gap: 6px; }
+}
+
+@media (max-height: 430px) {
+  #craft .craft-header { padding-block: 6px; }
+  #craft .craft-body { padding-block: 6px 8px; }
+  #craft .craft-footer { padding-block: 6px 8px; }
+  #craft .craft-profit-panel { margin-top: 5px; }
+  #craft .craft-metrics { padding-bottom: 4px; margin-bottom: 4px; }
+}
+#craft .craft-config{grid-template-columns: minmax(88px,.65fr) minmax(0,1.35fr);margin:0 0 5px}
+#craft .craft-config .craft-quantity{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+#craft .craft-config label{font-size:12px}
+#craft .ingredient-row [data-field=unitPrice]:placeholder-shown{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--recess))}
+#craft .ingredient-row [data-field=unitPrice]::placeholder,#craft #price-status{color:var(--gold)}
+#craft .ingredient-row .ingredient-caption{font-size:13px;font-weight:650}
+#craft .ingredient-subtotal{text-align:right;font-size:12px;font-weight:650}
+#craft .ingredient-icon,#craft .ingredient-icon img{width:24px;height:24px;flex-basis:24px}
+#craft .craft-footer{padding:7px 12px 10px}
+#craft #craft-total{font:740 18px var(--type-display);color:var(--gold)}
+#craft #craft-profit-results:not(.has-reference){display:block;border:0;padding:0}
+#craft #craft-profit-results:not(.has-reference)>div:first-child{display:flex;align-items:center;justify-content:space-between;border:0;padding:0}
+#craft #craft-profit-results:not(.has-reference)>div:first-child span{font-size:13px}
+#craft #craft-profit-results:not(.has-reference)>div:not(:first-child){display:none}
+#craft .craft-quote{margin-top:7px}
+#craft .ingredient-columns{align-items:center}
+#craft .ingredient-grid>.ingredient-columns{position:sticky;top:-9px;z-index:1;background:var(--surface);padding-block:5px}
+#craft .ingredient-columns>span:last-child{text-align:right}
+#craft #recipe-status:empty{display:none}
+#craft .ingredient-row{animation:none}
+@media(max-width:495px){
+ #craft .ingredient-grid>.ingredient-columns,#craft .ingredient-row{display:grid;grid-template-columns:40px minmax(65px,1fr) 64px minmax(62px,.82fr);gap:3px 6px;padding:4px 3px;margin:0}
+ #craft .ingredient-grid>.ingredient-columns{top:-7px;font-size:11px;text-align:right}
+ #craft .ingredient-grid>.ingredient-columns>span:first-child{display:none}
+ #craft .ingredient-row{border:0;border-bottom:1px solid var(--divider);border-radius:0}
+ #craft .ingredient-name{grid-area:1/1/2/-1;padding-right:24px;min-height:24px;gap:6px}
+ #craft .ingredient-remove{grid-area:1/4;justify-self:end;height:23px}
+ #craft .ingredient-value{grid-row:2}
+ #craft .ingredient-value>span{display:none}
+ #craft .ingredient-row input,#craft .pack-picker select{height:26px;min-height:26px;font-size:13px}
+ #craft .ingredient-subtotal{display:block;padding:0}
+}
+@media(max-height:400px){
+ #craft .craft-footer:has(#craft-profit-results:not(.has-reference)){display:grid;grid-template-columns:minmax(0,1fr) 54%;align-items:center;gap:5px;padding:5px 10px 7px}
+ #craft #craft-profit-results:not(.has-reference)>div:first-child{display:block}
+ #craft #craft-profit-results:not(.has-reference){margin:0}
+ #craft .craft-footer .primary{font-size:13px;padding:3px}
+ #craft .craft-header{padding-block:4px}
+}
+#craft .ingredient-grid>.ingredient-columns{color:var(--muted);font-size:11px}
+#craft .ingredient-grid .ingredient-total{justify-self:stretch}
+#craft .ingredient-grid .ingredient-subtotal{display:block;text-align:right}
+#craft .craft-body{scroll-padding-top:22px}
+#craft .ingredient-value:has([data-field="unitPrice"]:placeholder-shown) input::placeholder{font-weight:600}
+#craft .ingredient-name .ingredient-caption{overflow-wrap:anywhere;white-space:normal}
+#craft .ingredient-value .pack-picker select{font-size:12px;padding-inline:1px}
+#craft .craft-header .detail-heading{min-width:0}
+#craft #craft-item{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(65vw,310px)}
+@media(min-width:496px){
+ #craft{width:min(590px,calc(100vw - 20px));max-width:590px}
+ #craft .ingredient-columns{grid-template-columns:minmax(0,1fr) 42px 80px 64px 75px 22px}
+ #craft .ingredient-grid>.ingredient-columns>span:not(:first-child){text-align:right}
+}
+@media(max-height:400px){
+ #craft .craft-footer:has(.has-reference){padding:3px 7px 5px}
+ #craft .craft-footer .craft-metrics>div{padding-block:0}
+}

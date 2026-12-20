@@ -1,0 +1,89 @@
+/* Two workspaces, with a quiet, continuous edge along the active tab. */
+#content nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-inline:8px}
+#content nav button{min-height:36px;font-size:14px;gap:7px;transition:background-color .12s,color .12s}
+#content nav svg{display:block;width:16px;height:16px}
+#content nav button[aria-current]{background:linear-gradient(transparent,color-mix(in srgb,var(--gold) 9%,transparent));border-color:var(--gold)}
+#content nav button:active,.primary:active,.craft-link:active{translate:0 1px}
+#resize-grip{position:fixed;inset:auto 2px 2px auto;z-index:2147483647;width:21px;height:21px;opacity:.76;cursor:nwse-resize}
+#resize-grip:hover,#resize-grip:focus-visible{opacity:1;background:var(--bar)}
+dialog[open]{animation:veil-in .14s ease-out;max-block-size:calc(100dvh - 16px);overscroll-behavior:contain}
+@keyframes veil-in{from{opacity:.5}}
+dialog:not(#craft){overflow:auto;scrollbar-width:thin}
+#settings:not([hidden]){display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:11px 12px;gap:9px 6px}
+#settings label[for=opacity],#settings .hotkey-setting,#hotkey-notice{grid-column:1/-1}
+#settings label[for=opacity]{grid-column:1/3}
+#settings #opacity{width:100%;margin:0}
+#settings button.craft-link{padding:6px 3px;text-align:center;border-radius:6px;background:var(--recess);border:1px solid var(--divider);font-size:13px}
+#settings button.craft-link:hover{border-color:var(--gold)}
+#settings #scan-open{color:var(--gold)}
+#settings .hotkey-setting{display:flex;gap:8px;align-items:center}
+#settings .hotkey-setting select{margin-left:auto}
+#scan-panel{width:min(380px,calc(100vw - 20px));padding:0 14px 12px;line-height:1.28;font-size:14px;background:var(--surface);color:var(--ink)}
+#scan-panel .scan-line,#scan-panel>label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#scan-panel header.scan-line{position:sticky;top:0;z-index:1;margin:0 -14px 5px;padding:8px 10px 8px 14px;background:var(--bar);border-bottom:1px solid var(--divider);font:730 19px var(--type-display)}
+#scan-panel>label{min-height:38px;border-bottom:1px solid var(--divider)}
+#scan-panel input:not([type=checkbox]),#scan-key{color:var(--ink);background:var(--recess);border:1px solid var(--line);border-radius:6px;min-width:0;padding:4px 7px;font:inherit;width:55%}
+#scan-panel #scan-key{width:74px;color:var(--gold);font-weight:700}
+#scan-panel input[type=checkbox]{appearance:none;display:block;margin:0;width:31px;height:18px;border-radius:20px;background:var(--recess);border:1px solid var(--line);cursor:pointer}
+#scan-panel input[type=checkbox]::before{display:block;content:"";margin:2px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:translate .13s}
+#scan-panel input:checked{background:var(--gold)}
+#scan-panel input:checked::before{translate:13px;background:var(--accent-ink)}
+#scan-panel button{color:var(--gold);padding:5px 7px;border-radius:6px;font-size:13px;font-weight:650}
+#scan-panel #scan-close{font-size:21px;color:var(--ink);line-height:1}
+#scan-panel details{padding:10px 0}
+#scan-panel summary{cursor:pointer;color:var(--muted)}
+#scan-panel .scan-line:last-of-type{margin-top:5px}
+#scan-test{background:var(--recess)}
+#scan-conflict{color:var(--gold)}
+#scan-log p{padding:7px 0;border-bottom:1px solid var(--divider);font-size:12px;overflow-wrap:anywhere}
+#scan-mean{display:block;color:var(--gold);font-size:13px}
+#scan-toast[hidden],#scan-mean[hidden]{display:none}
+#scan-toast{--tone:#43efbb;position:fixed;inset:10px auto auto 50%;translate:-50% 0;z-index:99999;display:flex;align-items:center;gap:10px;width:min(615px,calc(100vw - 24px));min-height:64px;padding:10px;color:#eee;background:#1a1d21;border:1px solid #3b4046;border-radius:13px;box-shadow:0 5px 18px #0005;pointer-events:none;text-align:left}
+.loot-art{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:11px;overflow:hidden;background:#122831;font:700 22px var(--type-display);color:var(--tone)}
+.loot-art canvas,.loot-art img{width:100%;height:100%;object-fit:contain}
+.loot-copy{display:grid;min-width:0;flex:1;gap:4px;font:700 15px/18px var(--type-ui);color:#eac16a}
+.loot-copy strong{font:700 13px/16px var(--type-ui);color:#eee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scan-toast button{pointer-events:auto;display:grid;place-items:center;background:transparent;border:none;font:500 20px var(--type-ui);color:var(--tone);width:30px;height:32px;margin-right:-7px;padding:0}
+#scan-toast button:is(:hover,:focus-visible) svg{display:none}
+#scan-toast button:is(:hover,:focus-visible)::before{content:"↶"}
+.scan-lit{animation:lit .54s ease-out}
+@keyframes lit{from{box-shadow:0 0 0 2px var(--mint);background-color:color-mix(in srgb,var(--mint) 20%,transparent)}}
+#craft .ingredient-row:has([data-field="unitPrice"]:placeholder-shown) [data-field="unitPrice"]{border-color:var(--gold)}
+@media(max-height:520px){
+ #content nav button{min-height:31px}
+ #content main{padding-block:7px 12px}
+ #entry .section-title{margin-bottom:5px}
+ #entry .section-title h1{font-size:17px}
+ #entry .search-field{min-height:48px;padding-block:4px}
+ #entry #selected-icon{width:37px;height:37px}
+ #entry .field.amount{min-height:31px;height:32px}
+ #entry #form{row-gap:7px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#entry .entry-submit{position:static}
+#entry #selected-icon.search-symbol::before{left:calc(50% - 9px);top:calc(50% - 9px)}
+#entry #selected-icon.search-symbol::after{left:calc(50% + 3px);top:calc(50% + 6px)}
+
+#scan-panel #scan-close:focus:not(:focus-visible){outline:0}
+#scan-panel label:has(input:focus-visible){color:var(--gold)}
+@media(max-height:395px){
+ #scan-panel>label{min-height:31px}
+ #scan-panel header.scan-line{padding-block:3px}
+ #scan-panel details{padding:5px 0}
+ #scan-panel input:not([type=checkbox]),#scan-key{padding-block:2px}
+}
+.compact #scan-toast{top:0;min-height:44px;height:44px;padding-block:2px;width:calc(100% - 8px)}
+.compact .loot-art{width:32px;height:32px}
+#scan-panel #scan-log>p{margin:0}
+@media(max-height:330px){#scan-panel>label{min-height:29px}#scan-panel .scan-line:last-of-type{margin:0}#scan-panel details{padding-block:4px}}
+#appearance>header,.action-dialog>.craft-header,#session-details>.craft-header{position:sticky;top:0;z-index:3;background:var(--bar)}
+#appearance #theme-options{padding:9px;gap:6px;grid-template-columns:repeat(auto-fit,minmax(84px,1fr))}
+#appearance .theme-choice{min-width:0}
+#appearance {scroll-padding-top:52px}
+#scan-panel #scan-conflict:empty{display:none}
+#scan-panel .scan-line>button:active{scale:.97}
+#scan-panel input[type=checkbox]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+#scan-toast.warn{--tone:#ffd18d}
+#craft .ingredient-row[data-check] [data-field="unitPrice"]{border:1px solid #ffc67b;color:#ffd18d}
+#craft .ingredient-row[data-check] .ingredient-name::after{content:"À vérifier";font-size:11px;color:#ffd18d;white-space:nowrap}
