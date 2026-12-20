@@ -38,6 +38,7 @@
       <label class="hotkey-setting">Masquer <select id="hotkey-choice" aria-label="Raccourci pour masquer ou afficher"><option value="B">Ctrl + Alt + B</option><option value="J">Ctrl + Alt + J</option><option value="K">Ctrl + Alt + K</option><option value="U">Ctrl + Alt + U</option></select></label>
       <small id="hotkey-notice" role="status" hidden></small>
       <label class="hotkey-setting"><input type="checkbox" id="result-effects-enabled" checked> Effets de brisage</label>
+      <small id="keys">Ctrl K · Recherche　 Ctrl Entrée · Enregistrer<br>Ctrl 1 / 2 · Brisage / Historique　 Échap · Fermer</small>
     </section>
     <nav aria-label="Vues de l’atelier">
       <button type="button" id="tab-entry" aria-current="page" title="Brisage · Ctrl+1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 17l-2-6 7-7 8 3 2 6-5 4zm-2-6 9 2 6-6m-6 6 3 4M11 4l2 9"/></svg>Brisage</button>
@@ -63,13 +64,14 @@
           </div>
           <output id="scan-mean" hidden></output>
           <div class="amounts entry-craft">
-            <div><label for="cost">Coût du craft</label><div class="field amount"><input id="cost" required inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
-            <div><label for="entry-count">Nombre d’items</label><div class="field amount"><input id="entry-count" inputmode="numeric" value="1" maxlength="5" required></div></div>
+            <div><label for="cost">Coût total du lot</label><div class="field amount"><input id="cost" required inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
+            <div><label for="entry-count">Quantité</label><div class="field amount"><input id="entry-count" inputmode="numeric" value="1" maxlength="5" required></div></div>
           </div>
           <div class="craft-actions"><button type="button" class="craft-link" id="open-craft" aria-haspopup="dialog">Calculer avec les ingrédients</button><button type="button" class="text-btn" id="manual-cost" hidden>Saisir un total</button></div>
+          <div class="stage">Après le brisage</div>
           <div class="amounts entry-result-inputs">
-            <div><label for="gain" id="gain-label">Valeur nette des runes</label><div class="field amount"><input id="gain" required inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
-            <div><label for="coefficient">Coef. observé</label><div class="field amount"><input id="coefficient" inputmode="decimal" placeholder="74,97" maxlength="8" aria-describedby="coef-help"><span>%</span></div><span id="coef-help" hidden>Facultatif, de 1 à 4 000 %.</span></div>
+            <div><label for="gain" id="gain-label">Runes nettes du lot</label><div class="field amount"><input id="gain" required inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
+            <div><label for="coefficient">Coef. observé</label><div class="field amount"><input id="coefficient" inputmode="decimal" placeholder="—" maxlength="8" aria-describedby="coef-help"><span>%</span></div><span id="coef-help" hidden>Facultatif, de 1 à 4 000 %.</span></div>
           </div>
           <details class="entry-details" id="forecast-details"><summary>Prévision avant brisage <output id="forecast-summary" hidden></output></summary>
             <label for="forecast">Valeur nette prévue <span class="optional">(facultatif)</span></label><div class="field amount"><input id="forecast" inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div>
@@ -81,7 +83,7 @@
             </fieldset>
             <div id="partial-sale" hidden><label for="received">Déjà encaissé</label><div class="field amount"><input id="received" inputmode="numeric" placeholder="0" maxlength="22"><span>K</span></div></div>
           </details>
-          <div id="entry-guide" hidden></div>
+          <div id="entry-guide" role="status" hidden></div>
           <div class="entry-submit">
             <div class="ledger" id="entry-ledger"><div><span id="profit-label">Résultat estimé</span><output id="profit" for="cost gain">— K</output></div><div class="ledger-roi"><span>ROI</span><output id="entry-roi" for="cost gain">—</output></div></div>
             <button type="submit" class="primary" id="save">Noter le brisage</button>
@@ -90,6 +92,7 @@
       </section>
       <section id="history" hidden>
         <div class="section-title"><h1>Historique</h1><select id="period" aria-label="Période du bilan"><option value="0">Tout l’historique</option><option value="1">Aujourd’hui</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select></div>
+        <button id="receipt" type="button" hidden></button>
         <div class="ledger history-overview">
           <div><span id="period-title">Bénéfice estimé cumulé</span><output id="history-profit">0 K</output></div>
         </div>
@@ -119,6 +122,7 @@
           <button type="button" class="craft-link" id="history-select" aria-pressed="false" hidden>Sélectionner</button>
         </div>
         <p id="empty">Tes brisages apparaîtront ici après le premier enregistrement.</p>
+        <button id="empty-action" class="craft-link" type="button" hidden></button>
         <ul id="sessions" aria-label="Sessions de brisage"></ul>
         <div id="history-selection" hidden>
           <span id="history-selection-count" role="status"></span>
@@ -156,7 +160,7 @@
     <div class="detail-body">
       <dl class="balance-lines"><div><dt>Dépenses</dt><dd id="detail-cost"></dd></div><div><dt>Valeur nette des runes</dt><dd id="detail-stock"></dd></div></dl>
       <dl id="detail-forecast-row" class="balance-lines" hidden><div><dt>Prévision avant brisage</dt><dd id="detail-forecast"></dd></div><div><dt>Écart avec la prévision</dt><dd id="detail-variance"></dd></div></dl>
-      <div class="ledger"><div><span>Bénéfice estimé</span><output id="detail-balance"></output></div><div class="ledger-roi"><span>ROI estimé</span><output id="detail-roi"></output></div></div>
+      <div class="ledger"><div><span id="detail-result-label">Résultat estimé</span><output id="detail-balance"></output></div><div class="ledger-roi"><span>ROI estimé</span><output id="detail-roi"></output></div></div>
       <details id="detail-legacy" class="entry-details"><summary>Ventes suivies</summary><p>Encaissé <strong id="detail-received"></strong></p><ul id="detail-sales" aria-label="Ventes enregistrées"></ul><button type="button" class="craft-link" id="detail-add-sale">Ajouter une vente</button></details>
       <div class="detail-actions"><button type="button" id="detail-repeat" class="craft-link">Refaire le craft</button><button type="button" class="primary" id="detail-edit">Modifier</button></div>
       <button type="button" class="text-btn danger" id="detail-delete">Supprimer ce brisage</button>
@@ -202,9 +206,8 @@
         <div class="ingredient-grid"><div class="ingredient-columns" aria-hidden="true"><span>Ingrédient</span><span>Qté</span><span>Prix HDV</span><span>Lot</span><span>Total</span></div>
         <div id="ingredients"></div></div>
         <button type="button" class="craft-link" id="add-ingredient">+ Ajouter un ingrédient</button>
-        <p id="craft-error" role="status" hidden></p>
         <details id="craft-profit-panel">
-          <summary>Référence de rentabilité</summary>
+          <summary>Simuler la rentabilité</summary>
           <div class="craft-quote"><div><label for="craft-target">Coef. à tester</label><div class="field amount"><input id="craft-target" inputmode="decimal" maxlength="8" placeholder="74,97"><span>%</span></div></div></div>
           <div class="field" id="craft-reference-wrap" hidden><label for="craft-reference-session">Référence</label><select id="craft-reference-session"><option value="">Saisie manuelle</option></select></div>
           <div class="amounts">
@@ -213,17 +216,19 @@
             <div><label for="craft-reference-count">Items de référence</label><div class="field"><input id="craft-reference-count" inputmode="numeric" maxlength="5" value="1"></div></div>
           </div>
           <p id="craft-reference-note" class="field-help" hidden></p>
-          <p class="field-help">Utilise tes prix nets et une référence avec les mêmes jets et le même focus.</p>
-          <p id="craft-profit-status" class="field-help"></p>
+          <p id="reference-help" class="field-help">Pars d’un brisage aux jets et au focus similaires. Le calcul suppose que la valeur des runes varie proportionnellement au coefficient.</p>
+          <p id="craft-profit-status" class="field-help" role="status"></p>
         </details>
       </div>
       <footer class="craft-footer">
+        <p id="craft-error" role="alert" hidden></p>
         <div class="craft-metrics" id="craft-profit-results">
           <div><span>Coût du craft</span><output id="craft-total">— K</output></div>
           <div class="craft-metric-gain"><span>Bénéfice estimé</span><output id="craft-estimated-profit">—</output></div>
           <div><span>Équilibre dès</span><output id="craft-break-even">—</output></div>
         </div>
-        <button class="primary" type="submit">Appliquer au brisage</button>
+        <button type="button" class="craft-link" id="simulate" aria-controls="craft-profit-panel">Simuler</button>
+        <button class="primary" type="submit">Appliquer le coût</button>
       </footer>
     </form>
   </dialog>
@@ -257,14 +262,15 @@
   <script src="app.js"></script>
 <dialog id="scan-panel" class="action-dialog" aria-labelledby="scan-title">
  <header class="scan-line"><strong id="scan-title">Smart Scan</strong><button id="scan-close" aria-label="Fermer">×</button></header>
+ <p id="scan-help"></p>
  <label>Actif dans Dofus<input id="scan-enabled" type="checkbox"></label>
  <label>Raccourci<select id="scan-key"></select></label>
- <small id="scan-conflict"></small>
+ <small id="scan-conflict" role="status"></small>
  <label>Serveur<input id="scan-server" maxlength="40" placeholder="Sans serveur"></label>
  <label>Notifications<input id="scan-visual" type="checkbox"></label>
  <label>Sons du scan<input id="scan-sound" type="checkbox"></label>
  <details><summary>Historique des prix</summary><div id="scan-log"></div></details>
- <div class="scan-line"><button id="scan-test">Tester dans 3 s</button><button id="scan-reset">Réinitialiser</button></div>
+ <div class="scan-line"><button id="scan-test">Tester dans 3 s</button><button id="scan-reset">Réglages par défaut</button></div>
 </dialog>
 <div id="scan-toast" hidden role="status"></div>
 <script src="scan.js"></script>

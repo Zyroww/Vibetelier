@@ -49,7 +49,7 @@ dialog:not(#craft){overflow:auto;scrollbar-width:thin}
 .scan-lit{animation:lit .54s ease-out}
 @keyframes lit{from{box-shadow:0 0 0 2px var(--mint);background-color:color-mix(in srgb,var(--mint) 20%,transparent)}}
 #craft .ingredient-row:has([data-field="unitPrice"]:placeholder-shown) [data-field="unitPrice"]{border-color:var(--gold)}
-@media(max-height:520px){
+@media(max-height:600px){
  #content nav button{min-height:31px}
  #content main{padding-block:7px 12px}
  #entry .section-title{margin-bottom:5px}
@@ -87,3 +87,34 @@ dialog:not(#craft){overflow:auto;scrollbar-width:thin}
 #scan-toast.warn{--tone:#ffd18d}
 #craft .ingredient-row[data-check] [data-field="unitPrice"]{border:1px solid #ffc67b;color:#ffd18d}
 #craft .ingredient-row[data-check] .ingredient-name::after{content:"À vérifier";font-size:11px;color:#ffd18d;white-space:nowrap}
+
+/* Repères de saisie et de bilan */
+#scan-toast .loot-copy strong { white-space:normal; overflow-wrap:anywhere }
+#entry .search-field:not(:has(#item-preview:not(:empty))) > kbd { display:inline-block }
+@media(max-width:390px) {
+  #entry .search-field:not(:has(#item-preview:not(:empty))) > kbd { display:none }
+}
+body:has(#receipt:not([hidden])) .vibe-result-effect { place-items:end center; padding:0 12px 14px }
+@media(prefers-reduced-motion:reduce) { .vibe-result-effect { display:none } }
+#form .stage { display:flex; align-items:center; gap:9px; margin-top:12px; color:var(--gold); font-size:13px; font-weight:700 }
+.stage::after { content:""; height:1px; background:var(--divider); flex:1 }
+#form .stage + .amounts { margin-top:5px }
+#form .entry-details summary { padding-block:4px; font-size:13px; color:var(--ink) }
+#entry-guide:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px; padding:6px 8px; border-radius:6px; background:var(--recess); font-size:13px; font-variant-numeric:tabular-nums }
+#receipt { width:100%; text-align:left; color:var(--gold); padding:8px 10px; margin-bottom:9px; background:var(--recess); border:1px solid var(--gold); border-radius:8px; overflow-wrap:anywhere; font-size:13px }
+#receipt strong { display:block; margin-top:3px; color:var(--ink); font-variant-numeric:tabular-nums }
+#receipt:hover { background:var(--bar) }
+#keys { grid-column:1/-1; color:var(--muted); line-height:1.55; font-size:12px }
+#scan-help { margin:7px 0; color:var(--ink); font-size:13px }
+#scan-conflict:not(:empty) { display:block; color:var(--gold); margin-block:6px }
+#scan-panel #scan-test { background:var(--gold); color:var(--accent-ink) }
+#settings-btn[aria-expanded=true] { color:var(--gold); background:var(--recess) }
+:where(button,summary,select,input):focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+@media(min-width:625px) {
+  #form .stage { display:none }
+  #form .stage + .amounts { margin:0 }
+}
+@media(max-height:400px) {
+  #form .stage { margin-top:7px }
+  #entry #form .entry-submit { margin-top:6px }
+}

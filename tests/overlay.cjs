@@ -1,0 +1,125 @@
+// Requires playwright-core and Microsoft Edge. Use SHOTS=1 to keep screenshots in target/.
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+
+(async () => {
+  const browser = await chromium.launch({channel:"msedge"});
+  try {
+    const page = await browser.newPage({viewport:{width:325,height:510}, reducedMotion:"reduce"});
+    page.setDefaultTimeout(3000);
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    await page.route("https://**", route => route.abort());
+    await page.addInitScript(() => {
+      const sessions = [];
+      let receive;
+      window.chrome.webview = {
+        addEventListener(_, fn) { receive = data => setTimeout(() => fn({data}), 5); },
+        postMessage(json) {
+          const m = JSON.parse(json);
+          if (m.action === "search") receive({...m,type:"results",items:[{name:"Ceinture de Grouillot",itemId:42}]});
+          if (m.action === "recipe") receive({...m,type:"recipe",items:["Avoine","Argent","Fer"].map(name => ({name,quantity:2,icon:"https://example.invalid/icon.png"}))});
+          if (m.action === "save") sessions.unshift({...m,id:String(sessions.length+1),date:Date.now()});
+          if (["ready","save"].includes(m.action)) receive({type:"state",sessions});
+          if (m.action === "scan-test") receive({action:"scan",test:true,error:"Aucune zone détectée"});
+        }
+      };
+    });
+    await page.goto(pathToFileURL(path.resolve(__dirname,"../src/ui/index.html")).href);
+    const shot = async name => {
+      if (process.env.SHOTS) await page.screenshot({path:"target/"+name+".png"});
+      assert.deepEqual(errors,[]);
+    };
+    const click = id => page.click("#"+id);
+    const fill = (id,value) => page.fill("#"+id,value);
+    await shot("entry");
+    await click("tab-history");
+    await click("empty-action");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "item");
+    await fill("item","grou");
+    await page.waitForSelector("#match-0");
+    await page.keyboard.press("Enter");
+    await click("open-craft");
+    await shot("craft");
+    const prices = page.locator('[data-field=unitPrice]');
+    await page.click("#craft-form .primary");
+    assert.match(await page.innerText("#craft-error"), /Ligne 1/);
+    await prices.first().fill("100");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("200");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("0");
+    await click("simulate");
+    await fill("craft-reference-coef","100");
+    await fill("craft-reference-value","1000");
+    await fill("craft-target","80");
+    await shot("estimate");
+    await page.click("#craft-form .primary");
+    assert.equal(await page.inputValue("#forecast"),"800");
+    await fill("gain","750");
+    await fill("coefficient","75");
+    await shot("result");
+    assert.match(await page.innerText("#entry-guide"), /Écart -50 K/);
+    assert.equal(await page.innerText("#profit"), "+150 K");
+    await page.keyboard.press("Control+Enter");
+    await page.waitForSelector(".session-summary");
+    await shot("history");
+    assert.match(await page.innerText("#receipt"), /Écart -50 K/);
+    await click("receipt");
+    await shot("detail");
+    await click("detail-repeat");
+    assert.equal(await page.inputValue("#cost"),"600");
+    await page.setViewportSize({width:325,height:300});
+    assert.equal(await page.inputValue("#craft-target"), "75");
+    await fill("craft-target","50");
+    await shot("repeat");
+    await page.keyboard.press("Control+Enter");
+    assert.equal(await page.inputValue("#forecast"), "500");
+    await fill("gain","450");
+    await click("save");
+    await page.waitForSelector("#receipt");
+    assert.match(await page.innerText("#receipt"), /Résultat -150 K/);
+    await shot("second");
+    await click("settings-btn");
+    await shot("settings");
+    await page.focus("#opacity");
+    await page.keyboard.press("ArrowLeft");
+    assert.equal(await page.innerText("#opacity-value"),"95 %");
+    await click("theme-open");
+    await page.locator(".theme-choice").first().click();
+    await shot("theme");
+    await page.keyboard.press("Escape");
+    await click("history-settings");
+    await shot("data");
+    await page.keyboard.press("Escape");
+    await click("scan-open");
+    await shot("scan");
+    await click("scan-visual");
+    await page.selectOption("#scan-key","115");
+    assert.match(await page.innerText("#scan-help"),/F4/);
+    await click("scan-test");
+    await page.waitForTimeout(100);
+    await shot("test");
+    assert.match(await page.innerText("#scan-toast"),/Affiche un prix/);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.isHidden("#settings"),true);
+    await page.setViewportSize({width:680,height:480});
+    await page.keyboard.press("Control+k");
+    await shot("wide");
+    await page.setViewportSize({width:420,height:540});
+    await fill("item","Test manuel");
+    await fill("cost","200");
+    await fill("gain","200");
+    await shot("default");
+    assert.equal(await page.innerText("#profit"),"0 K");
+    const save = await page.locator("#save").boundingBox();
+    assert.ok(save.y+save.height <= 540);
+    await click("save");
+    await page.waitForSelector("#receipt");
+    await fill("filter","absent");
+    await click("empty-action");
+    assert.equal(await page.locator(".session-summary").count(),3);
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

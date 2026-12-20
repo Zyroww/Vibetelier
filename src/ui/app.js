@@ -85,19 +85,28 @@ function renderProfit() {
   const result = hasBoth ? gain + received - cost : 0;
   const forecast = numericValue($("forecast"));
   const guide = $("entry-guide");
-  guide.hidden = cost === null || cost === 0;
+  guide.hidden = cost === null;
   if (!guide.hidden) {
     const gap = cost - (received ?? 0);
-    guide.textContent = hasBoth
-      ? "Par objet · " + money(Math.round(result / itemCount)) + (itemCount > 1 ? " en moyenne" : "")
-      : "Pour couvrir le coût · " + number.format(Math.max(gap, 0)) + " K de runes nettes";
+    const delta = forecast === null ? null : hasBoth ? gain + received - forecast : forecast - cost;
+    const count = numericValue($("entry-count"));
+    const perItem = hasBoth && count > 1 && count <= 99999 ? money(Math.round(result / count)) + " / objet" : "";
+    const hint = hasBoth ? perItem || (result === 0 ? "Équilibre" : result > 0 ? "Lot rentable" : "Lot en perte")
+      : "Équilibre · " + number.format(Math.max(gap, 0)) + " K nets";
+    guide.textContent = hint;
+    if (delta !== null) {
+      const comparison = document.createElement("strong");
+      comparison.textContent = (hasBoth ? "Écart " : "Prévu ") + money(delta);
+      colorAmount(comparison, delta);
+      guide.append(comparison);
+    }
   }
   $("forecast-summary").hidden = forecast === null;
   $("forecast-summary").textContent = forecast === null ? "" : number.format(forecast) + " K";
-  $("gain-label").textContent = valuationOnly ? "Valeur nette des runes" : estimated ? "Revente estimée des runes" : "Ventes nettes";
+  $("gain-label").textContent = valuationOnly ? "Runes nettes du lot" : estimated ? "Revente estimée des runes" : "Ventes nettes";
   $("partial-sale").hidden = !estimated;
   if (!estimated) $("received").setCustomValidity("");
-  $("profit-label").textContent = saleIsEstimated() ? "Résultat estimé" : "Résultat net";
+  $("profit-label").textContent = hasBoth && result < 0 ? (estimated ? "Perte estimée" : "Perte nette") : estimated ? "Résultat estimé" : "Résultat net";
   $("profit").textContent = hasBoth ? money(result) : "— K";
   colorAmount($("profit"), result);
   if (result === 0) delete $("entry-ledger").dataset.tone;
@@ -207,7 +216,7 @@ function receiveRecipe(message) {
   renderRecipeStatus();
   if (!craftTouched && !ingredients.length && recipe?.length) {
     populateCraft(recipeWithPrices());
-    $("ingredients").querySelector('[data-field="unitPrice"]').focus();
+    focusCraftInput();
   }
 }
 
@@ -310,7 +319,9 @@ function calculateCraft() {
     if (empty) continue;
     if (invalid) {
       firstInvalid ??= invalid;
-      error ||= `Complète le nom, la quantité et le prix à la ligne ${index + 1}.`;
+      const issue = invalid === nameField ? "nom manquant" : invalid === quantityField ? "quantité entière ≥ 1"
+        : invalid === packField ? "taille du lot entière ≥ 1" : "prix entier en K (0 si gratuit)";
+      error ||= `Ligne ${index + 1} · ${issue}.`;
       continue;
     }
     total += lineCost ?? 0n;
@@ -320,8 +331,14 @@ function calculateCraft() {
   $("craft-total").textContent = error || !lines.length ? "— K" : number.format(total) + " K";
   $("add-ingredient").disabled = rows.length >= ingredientLimit;
   const missing=rows.filter(row=>row.querySelector('[data-field="name"]').value.trim()&&!row.querySelector('[data-field="unitPrice"]').value.trim()).length;
-  $("price-status").hidden=!missing;
-  $("price-status").textContent=missing+" prix manquant"+(missing>1?"s":"");
+  const reused = rows.filter(row => row.dataset.priceDate).length;
+  const prices = [];
+  if (missing) prices.push(missing + " prix manquant" + (missing > 1 ? "s" : ""));
+  if (reused) prices.push(reused + " prix repris à vérifier");
+  $("price-status").hidden = !prices.length;
+  $("price-status").textContent = prices.join(" · ");
+  $("craft-error").hidden = true;
+  $("simulate").hidden = rows.length < 3 || $("craft-profit-panel").open;
   $("craft-profit-results").classList.toggle("has-reference",!!$("craft-reference-value").value);
   renderCraftProfit(error || !lines.length ? null : Number(total), count);
   return { lines, total:Number(total), count, error, firstInvalid };
@@ -346,8 +363,8 @@ function refreshCraftReferences(selectedId = $("craft-reference-session").value)
   menu.value = reference?.id || "";
   $("craft-reference-wrap").hidden = !candidates.length;
   $("craft-reference-note").hidden = !reference;
-  if (reference) $("craft-reference-note").textContent = "Référence : " + fullDate.format(new Date(reference.date))
-    + " · " + (reference.server || "Serveur non renseigné");
+  if (reference) $("craft-reference-note").textContent = "Lot de référence · " + number.format(reference.gain)
+    + " K nets pour " + (reference.itemCount || 1) + " objet" + (reference.itemCount > 1 ? "s" : "");
 }
 
 function rememberCraftEstimate() {
@@ -365,16 +382,22 @@ function craftSimulation(cost,count) {
 }
 
 function renderCraftProfit(cost, count) {
-  const {ready,threshold,profit} = craftSimulation(cost,count);
+  const {ready,threshold,profit,projected} = craftSimulation(cost,count);
   $("craft-estimated-profit").textContent = profit === null ? "—" : money(profit);
   colorAmount($("craft-estimated-profit"),profit);
   colorAmount($("craft-estimated-profit").parentElement,profit);
   $("craft-break-even").textContent = formatThreshold(ready,threshold,cost);
   const invalidCoefficient = ["craft-target","craft-reference-coef"].some(id => $(id).value.trim() && coefficientValue($(id)) === null);
+  $("reference-help").hidden = projected !== null;
   $("craft-profit-status").textContent = invalidCoefficient ? "Indique un coefficient de 1 à 4 000 %."
     : cost === null ? "Renseigne tous les prix du craft pour calculer la rentabilité."
     : !ready ? "Indique la revente nette, le coefficient et la quantité du brisage de référence."
-    : "";
+    : projected === null ? "Saisis le coefficient à tester pour prévoir la valeur du lot."
+    : projected > BigInt(Number.MAX_SAFE_INTEGER) ? "Prévision trop élevée pour être reportée."
+    : "Runes prévues · " + number.format(projected) + " K nets";
+  const apply = $("craft-form").querySelector(".primary");
+  apply.textContent = projected !== null && projected <= BigInt(Number.MAX_SAFE_INTEGER)
+    ? "Appliquer coût et prévision" : "Appliquer le coût";
 }
 
 $("craft-reference-session").addEventListener("change", event => {
@@ -400,10 +423,15 @@ for (const id of craftEstimateFields) {
     rememberCraftEstimate();
   });
 }
+$("simulate").addEventListener("click", () => {
+  $("craft-profit-panel").open = true;
+  $("craft-target").focus();
+});
 $("craft-profit-panel").addEventListener("toggle", () => {
   if (!$("craft").open) return;
   calculateCraft();
   rememberCraftEstimate();
+  if ($("craft-profit-panel").open) $("craft-profit-panel").scrollIntoView({block:"start"});
 });
 
 
@@ -424,13 +452,24 @@ $("open-craft").addEventListener("click", () => {
   renderRecipeStatus();
   $("craft-error").hidden = true;
   $("craft").showModal();
-  const initialField = $("ingredients").querySelector('[data-field="name"][hidden]') ? '[data-field="unitPrice"]' : "input";
-  $("ingredients").querySelector(initialField).focus();
+  focusCraftInput();
 });
+
+function focusCraftInput() {
+  const first = $("ingredients").querySelector("input:not([hidden])");
+  const missing = $("ingredients").querySelector('[data-field="unitPrice"]:placeholder-shown');
+  const field = first.dataset.field === "name" ? first : missing || $("ingredients").querySelector('[data-field="unitPrice"]');
+  const body = $("craft").querySelector(".craft-body");
+  body.scrollTop = 0;
+  field.focus({preventScroll:true});
+  if (field.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom) field.scrollIntoView({block:"nearest"});
+}
 $("cancel-craft").addEventListener("click", () => $("craft").close());
 $("ingredients").addEventListener("keydown", event => {
-  if (event.isComposing || event.key !== "Enter" || event.target.dataset.field !== "unitPrice") return;
-  const next = event.target.closest(".ingredient-row").nextElementSibling?.querySelector('[data-field="unitPrice"]');
+  if (event.ctrlKey || event.isComposing || event.key !== "Enter" || event.target.dataset.field !== "unitPrice") return;
+  const row = event.target.closest(".ingredient-row");
+  const next = (event.shiftKey ? row.previousElementSibling : row.nextElementSibling)?.querySelector('[data-field="unitPrice"]');
+  if (event.shiftKey) event.preventDefault();
   if (next) {
     event.preventDefault();
     next.focus();
@@ -497,7 +536,7 @@ $("craft-form").addEventListener("submit", event => {
   activeServer = $("craft-server").value.trim();
   try { localStorage.setItem("vibetelier.server", activeServer); } catch {}
   craftDraft = null;
-  $("cost").value = String(total);
+  $("cost").value = number.format(total);
   const forecast = craftSimulation(total,count).projected;
   if (forecast !== null && forecast <= BigInt(Number.MAX_SAFE_INTEGER)) {
     $("forecast").value = number.format(forecast);
@@ -647,6 +686,8 @@ function search() {
 
 function switchPage(page) {
   closeMatches();
+  if (!$("settings").hidden) $("settings-btn").click();
+  $("receipt").hidden = true;
   const current = page === true ? "history" : page === false ? "entry" : page;
   if ($(current).hidden) document.dispatchEvent(new Event("vibetelier:view"));
   for (const id of ["entry", "history"]) {
@@ -805,6 +846,7 @@ function showSession(session) {
   for (const [id, value] of [["detail-cost",session.cost],["detail-received",receivedBy(session)],["detail-stock",sessionRuneValue(session)]]) {
     $(id).textContent = number.format(value) + " K";
   }
+  $("detail-result-label").textContent = session.estimated ? "Résultat estimé" : "Résultat net";
   $("detail-balance").textContent = money(balance);
   $("detail-roi").textContent = roiText(balance, session.cost);
   colorAmount($("detail-balance"), balance);
@@ -816,6 +858,7 @@ function showSession(session) {
     $("detail-variance").textContent = money(variance);
     colorAmount($("detail-variance"),variance);
   }
+  $("detail-repeat").textContent = session.ingredients?.length ? "Refaire le craft" : "Nouveau lot";
   $("detail-add-sale").hidden = !session.estimated || session.valuationOnly;
   $("detail-legacy").hidden = session.valuationOnly;
   $("detail-legacy").open = false;
@@ -835,8 +878,18 @@ $("detail-edit").addEventListener("click", () => {
   edit(detailSession);
 });
 $("detail-repeat").addEventListener("click", () => {
+  if (pending) return;
   $("session-details").close();
+  if (!detailSession.ingredients?.length) return repeatSession(detailSession);
   repeatSession(detailSession, "open-craft");
+  $("open-craft").click();
+  const menu = $("craft-reference-session");
+  if (craftReferences().includes(detailSession)) {
+    menu.value = detailSession.id;
+    menu.dispatchEvent(new Event("change"));
+    $("craft-profit-panel").open = true;
+    $("craft-target").select();
+  }
 });
 function repeatSession(session, focus = "gain") {
   if (pending) return;
@@ -1137,7 +1190,8 @@ function renderHistory() {
     if (!visibleIds.has(id)) selectedHistoryIds.delete(id);
   }
   updateHistorySelection();
-  $("empty").hidden = rows.length > 0;
+  $("empty").hidden = $("empty-action").hidden = rows.length > 0;
+  $("empty-action").textContent = sessions.length ? "Effacer les filtres" : "Saisir un brisage";
   $("empty").textContent = sessions.length ? "Aucun brisage pour ces filtres." : "Note un premier brisage pour comparer tes dépenses et la valeur de tes runes.";
   $("count").textContent = period.length + (period.length > 1 ? " brisages" : " brisage");
   $("chart-wrap").hidden = !rows.length;
@@ -1240,6 +1294,7 @@ function renderHistory() {
 
 function applyState(m) {
   sessions = Array.isArray(m.sessions) ? m.sessions.slice().sort((a,b) => b.date-a.date) : [];
+  $("receipt").hidden = true;
   $("clear-history").hidden = !sessions.length;
   lastPrices = new Map();
   for (const price of m.prices ?? []) {
@@ -1268,7 +1323,14 @@ function applyState(m) {
     $("save").removeAttribute("aria-busy");
     resetForm();
     switchPage(true);
-    announce(edited ? "Brisage mis à jour." : "Brisage enregistré.");
+    const receipt = $("receipt");
+    receipt.hidden = false;
+    receipt.textContent = (edited ? "Mis à jour" : "Enregistré") + " · " + saved.name + " ›";
+    const line = document.createElement("strong");
+    line.textContent = "Résultat " + money(sessionBalance(saved)) + (saved.forecast == null ? "" : " · Écart " + money(sessionRuneValue(saved) - saved.forecast));
+    receipt.append(line);
+    receipt.onclick = () => showSession(saved);
+    receipt.focus({preventScroll:true});
     if (!edited) document.dispatchEvent(new CustomEvent("vibetelier:result",{detail:{profit:sessionBalance(saved),name:saved.name,icon:safeIcon(saved.icon)}}));
   } else if (!$("history").hidden) renderHistory();
   if (selected) renderItemField();
@@ -1385,7 +1447,7 @@ $("forecast").addEventListener("input", () => { delete $("forecast").dataset.sou
 $("period").addEventListener("change", renderHistory);
 $("item").addEventListener("blur", closeMatches);
 $("item").addEventListener("keydown", event => {
-  if ($("suggest").hidden) return;
+  if ($("suggest").hidden || event.ctrlKey) return;
   if (event.key === "Escape") { closeMatches(); event.preventDefault(); return; }
   if (!matches.length) return;
   if (event.key === "Enter") { event.preventDefault(); choose(active >= 0 ? active : 0); return; }
@@ -1448,6 +1510,18 @@ $("form").addEventListener("submit", event => {
 $("cancel").addEventListener("click", () => { if (!pending) { resetForm(); switchPage(true); } });
 $("tab-history").addEventListener("click", () => switchPage(true));
 $("tab-entry").addEventListener("click", () => switchPage(false));
+$("empty-action").onclick = () => {
+  if (!sessions.length) {
+    switchPage("entry");
+    $("item").focus();
+    return;
+  }
+  $("period").value = "0";
+  $("filter").value = $("history-status").value = "";
+  $("chart-mode").value = "session";
+  renderHistory();
+  $("period").focus();
+};
 $("filter").addEventListener("input", renderHistory);
 $("chart-mode").addEventListener("change", renderHistory);
 $("chart-period").addEventListener("change", renderHistory);
@@ -1527,6 +1601,7 @@ $("settings-btn").addEventListener("click", () => {
   $("settings").hidden = !$("settings").hidden;
   if (!$("settings").hidden) $("content").scrollTop = 0;
   $("settings-btn").setAttribute("aria-expanded", String(!$("settings").hidden));
+  if (!$("settings").hidden) $("opacity").focus({preventScroll:true});
 });
 $("opacity").addEventListener("input", () => {
   const value = Number($("opacity").value);
@@ -1543,9 +1618,23 @@ document.addEventListener("focusout", event => {
   if (value !== null) field.value = number.format(value);
 });
 document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.isComposing) return;
+  if (event.key === "Escape" && !$("settings").hidden && !document.querySelector("dialog[open]")) {
+    $("settings-btn").click();
+    $("settings-btn").focus();
+    return;
+  }
+  if (event.ctrlKey && event.key === "Enter" && !event.altKey && !event.shiftKey && !compact) {
+    const modal = document.querySelector("dialog[open]");
+    if ((modal === $("craft") && event.target.closest("dialog") === modal) || (!modal && !$("entry").hidden && $("settings").hidden)) {
+      event.preventDefault();
+      if (!event.repeat) (modal ? $("craft-form") : $("form")).requestSubmit();
+    }
+    return;
+  }
   if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || document.querySelector("dialog[open]")) return;
   const pages = { "1":"entry", "2":"history", k:"entry" };
-  const page = pages[event.key.toLowerCase()];
+  const page = pages[event.key.toLowerCase()] || pages[event.code.replace(/^Digit/, "")];
   if (!page) return;
   event.preventDefault();
   if (compact) toggleCompact();

@@ -79,7 +79,7 @@
   .entry-result-inputs { gap: 6px; }
   #chart-open { max-width: 56px; padding-inline: 3px; }
 }
-@media (max-height: 510px) {
+@media (max-height: 600px) {
   #form :is(input, summary, .craft-link, .text-btn) { scroll-margin-block-end: 78px; }
   .entry-submit { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(108px, .75fr); align-items: center; gap: 8px; padding: 6px; margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-panel); }
   .entry-submit .ledger { margin: 0; padding: 5px 6px; column-gap: 4px; }

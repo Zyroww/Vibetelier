@@ -115,10 +115,10 @@ if(typeof document!=="undefined") (()=>{
   });
   document.querySelectorAll("dialog").forEach(d=>observer.observe(d,{attributes:true,attributeFilter:["open"]}));
   let motion;
-  function show(text,action,fn,warn=false,record=null,frame=null){
+  function show(text,action,fn,warn=false,record=null,frame=null,force=false){
     clearTimeout(timeout);
     motion?.cancel();
-    if(!options.visual&&(!action||!warn)){toast.hidden=true;return}
+    if(!force&&!options.visual&&(!action||!warn)){toast.hidden=true;return}
     syncLayer();
     const art=document.createElement("span"),copy=document.createElement("span");
     art.className="loot-art";copy.className="loot-copy";
@@ -158,8 +158,8 @@ if(typeof document!=="undefined") (()=>{
       motion.onfinish=()=>toast.hidden=true;
     },warn?3600:2200);
   }
-  function failed(reason){
-    show(reason,null,null,true);
+  function failed(reason,force=false){
+    show(reason,null,null,true,null,null,force);
     if(options.sound)window.playScanSound?.(false);
   }
   function flash(el){
@@ -180,12 +180,16 @@ if(typeof document!=="undefined") (()=>{
           renderLog()}
       };
     }
+    const keyLabel = $("scan-key").selectedOptions[0]?.textContent || "";
+    $("scan-help").textContent = options.enabled
+      ? "Dans Dofus, affiche un prix ou un bilan puis appuie sur " + keyLabel + ". Le test ne modifie aucun prix."
+      : "Scan désactivé. Tu peux tester la lecture dans Dofus sans enregistrer de prix.";
     $("scan-conflict").textContent="";
     send("scan-config",{key:options.enabled?options.key:0});
   }
   for(const k of [9,...Array.from({length:11},(_,i)=>112+i)])$("scan-key").add(new Option(k===9?"Tab":"F"+(k-111),k));
-  $("scan-reset").onclick=()=>{options={...defaults,directFillVersion:1};localStorage.removeItem(prefs);configure();renderLog()};
-  $("scan-test").onclick=()=>{panel.close();show("Reviens dans Dofus • test dans 3 s",null,null,true);send("scan-test")};
+  $("scan-reset").onclick=()=>{options={...defaults,directFillVersion:1};localStorage.removeItem(prefs);configure();renderLog();$("scan-server").value=server();$("scan-conflict").textContent="Réglages rétablis. Prix conservés."};
+  $("scan-test").onclick=()=>{panel.close();show("Reviens dans Dofus • test dans 3 s",null,null,false,null,null,true);send("scan-test")};
   $("scan-close").onclick=()=>panel.close();
   $("scan-open").onclick=open;
   function open(){
@@ -339,14 +343,14 @@ if(typeof document!=="undefined") (()=>{
     if(m.action==="scanning"){return}
     if(m.action!=="scan"||(!options.enabled&&!m.test))return;
     if(m.error){
-      failed(m.error.startsWith("Aucune zone")?"Prix introuvable":m.error.startsWith("Bilan de")?"Plusieurs objets détectés":m.error);
+      failed(m.error.startsWith("Aucune zone")?"Affiche un prix dans Dofus et réessaie.":m.error.startsWith("Bilan de")?"Brise un seul type d’objet à la fois.":m.error,m.test);
       return
     }
     equipment=await catalogue;
     const data=parse(m),s=server();
     if(m.test){
       const sample=data.records[0];
-      show("Test · "+(sample?sample.name+" · "+money(sample.value):data.target||"Prix illisible"),null,null,!sample&&!data.target);return
+      show("Test · "+(sample?sample.name+" · "+money(sample.value):data.target||"Affiche le prix en entier."),null,null,!sample&&!data.target,null,null,true);return
     }
     if(!data.records.length&&!(data.kind==="recipe"&&identify(data.target)?.gear)){failed("Prix illisible");return}
     if(!data.records.length){
